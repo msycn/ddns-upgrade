@@ -1,0 +1,24 @@
+[package]
+name = "ddns-upgrade"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.89"
+publish = false
+
+[dependencies]
+anyhow = "1"
+libc = "0.2"
+sha2 = "0.10"
+tar = { version = "0.4", default-features = false }
+flate2 = "1"
+tempfile = "3"
+signal-hook = "0.3"
+ureq = { version = "3.6", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+rustls = { version = "0.23", default-features = false, features = ["ring","std","tls12"] }
+rustls-native-certs = "0.8"
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+strip = true
+codegen-units = 1

@@ -1,0 +1,10 @@
+/target/
+/ddns-upgrade
+/ddns-upgrade-files/
+/ddns-upgrade-linux-amd64.tar.gz
+*.log
+*.yaml
+*.yml
+.env
+.backup-*/
+.ddns-stage-*/
