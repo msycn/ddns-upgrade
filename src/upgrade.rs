@@ -290,7 +290,12 @@ fn apply(
     }
 }
 
-pub fn run(directory: &Path, version: Version, cancel: &AtomicBool) -> Result<()> {
+pub fn run(
+    directory: &Path,
+    version: Version,
+    cancel: &AtomicBool,
+    mode: Option<&str>,
+) -> Result<()> {
     let base = directory
         .canonicalize()
         .with_context(|| format!("找不到安装目录 {}", directory.display()))?;
@@ -309,6 +314,14 @@ pub fn run(directory: &Path, version: Version, cancel: &AtomicBool) -> Result<()
         l.old.pid
     );
     println!("配置文件  {}", l.config.display());
+    if mode.is_some() && version <= l.version {
+        println!("没有更新。");
+        return Ok(());
+    }
+    if mode == Some("--check-only") {
+        println!("有新版 v{version}，运行 ddns-upgrade --auto 安装。");
+        return Ok(());
+    }
     ensure!(version >= l.version, "目标版本比当前版本低，已取消降级");
     if version == l.version {
         println!("已是目标版本，未替换文件或重启。");

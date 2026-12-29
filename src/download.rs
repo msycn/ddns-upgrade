@@ -37,7 +37,7 @@ fn agent() -> Result<Agent> {
         .tls_config(tls)
         .timeout_global(Some(Duration::from_secs(120)))
         .timeout_connect(Some(Duration::from_secs(15)))
-        .user_agent("ddns-upgrade/1.0")
+        .user_agent("ddns-upgrade/1.1")
         .build()
         .into())
 }
@@ -174,4 +174,39 @@ mod tests {
     fn invalid_archive() {
         assert!(extract(b"not a tarball").is_err());
     }
+}
+
+fn tag(url: &str) -> Result<crate::Version> {
+    let v = url
+        .strip_prefix("https://github.com/jeessy2/ddns-go/releases/tag/v")
+        .context("最新版本链接不符合预期")?;
+    let n: crate::Version = v.parse()?;
+    ensure!(n.to_string() == v, "正式版本号无效");
+    Ok(n)
+}
+pub fn latest() -> Result<crate::Version> {
+    let r = agent()?
+        .get("https://github.com/jeessy2/ddns-go/releases/latest")
+        .config()
+        .max_redirects(0)
+        .max_redirects_will_error(false)
+        .build()
+        .call()
+        .context("GitHub 最新版本查询失败")?;
+    ensure!(r.status().is_redirection(), "没有收到正式版跳转");
+    tag(r
+        .headers()
+        .get("location")
+        .context("缺少版本链接")?
+        .to_str()?)
+}
+#[test]
+fn stable_release() {
+    let base = "https://github.com/jeessy2/ddns-go/releases/tag/v";
+    assert_eq!(
+        tag(&format!("{base}6.18.5")).unwrap(),
+        crate::Version(6, 18, 5)
+    );
+    assert!(tag(&format!("{base}7.0.0-rc1")).is_err());
+    assert!(tag("https://example.com/v6.18.5").is_err());
 }

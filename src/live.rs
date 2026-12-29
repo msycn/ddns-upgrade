@@ -305,11 +305,14 @@ impl Live {
             Mode::Systemd(ctl)
         } else {
             ensure!(
-                !cgroup.split('/').any(|s| s.trim_end().ends_with(".service")
-                    || s.starts_with("docker-")
-                    || s == "docker"
-                    || s.starts_with("kubepods")
-                    || s.starts_with("lxc.")),
+                !cgroup
+                    .split('/')
+                    .any(|s| (s.trim_end().ends_with(".service")
+                        && s.trim_end() != "ddns-upgrade.service")
+                        || s.starts_with("docker-")
+                        || s == "docker"
+                        || s.starts_with("kubepods")
+                        || s.starts_with("lxc.")),
                 "该进程由其他服务或容器管理，未尝试接管"
             );
             ensure!(
